@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ikken</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script>
+        // First paint uses the theme mirrored by the app in localStorage (contract 07 "Themes"); default: system.
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem("ikken.theme"); } catch (e) {}
+            if (theme !== "light" && theme !== "dark") {
+                theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+</head>
+<body class="bg-surface text-fg text-sm">
+<div id="root"></div>
+<script src="/ikken-web.js"></script>
+</body>
+</html>

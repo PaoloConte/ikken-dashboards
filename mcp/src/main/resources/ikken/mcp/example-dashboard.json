@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "title": "Signups",
+  "time": { "default": { "last": "7d" } },
+  "filters": [
+    {
+      "name": "plan", "label": "Plan", "type": "string", "input": "select", "multi": true,
+      "options": { "static": [ { "value": "free", "label": "Free" }, { "value": "pro", "label": "Pro" } ] },
+      "default": ["free", "pro"]
+    }
+  ],
+  "tabs": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "panels": [
+        {
+          "id": "signups_over_time", "title": "Signups by channel",
+          "layout": { "x": 0, "y": 0, "w": 8, "h": 8 },
+          "query": {
+            "connection": "CONNECTION_ID",
+            "sql": "SELECT date_bin(make_interval(secs => {{interval_seconds}}), created_at, timestamptz '2001-01-01') AS t, channel, count(*) AS signups FROM signups WHERE created_at >= {{from}} AND created_at < {{to}} AND plan = ANY({{plan}}) GROUP BY t, channel ORDER BY t"
+          },
+          "view": { "type": "line", "x": "t", "y": ["signups"], "series": "channel", "y_axis": { "label": "Signups", "min": 0 } }
+        },
+        {
+          "id": "notes",
+          "layout": { "x": 8, "y": 0, "w": 4, "h": 8 },
+          "view": { "type": "text", "markdown": "Signups are counted at email verification." }
+        },
+        {
+          "id": "top_countries", "title": "Top countries",
+          "layout": { "x": 0, "y": 8, "w": 12, "h": 8 },
+          "query": {
+            "connection": "CONNECTION_ID",
+            "sql": "SELECT country, count(*) AS signups FROM signups WHERE created_at >= {{from}} AND created_at < {{to}} AND plan = ANY({{plan}}) GROUP BY country ORDER BY signups DESC LIMIT 20"
+          },
+          "view": { "type": "table", "columns": [ { "column": "country", "label": "Country" }, { "column": "signups", "label": "Signups", "align": "right" } ] }
+        }
+      ]
+    }
+  ]
+}

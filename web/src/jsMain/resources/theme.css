@@ -1,0 +1,389 @@
+/*
+ * Design tokens (contract 07 §1). Components use the Tailwind names mapped in the @theme blocks, never raw values.
+ * The active theme is the `data-theme` attribute of <html> (`light` | `dark`), set before first paint by index.html.
+ */
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --surface-sunken: #fafafa;
+  --surface-raised: #ffffff;
+  --fg: #141414;
+  /*
+   * Brand accent (contract 07 §1): the logo and the actions the eye should land on. --inverted is the neutral card
+   * that sits on top of everything (tooltips). Contrast of --on-accent on --accent: 5.24 (light), 6.27 (dark, where
+   * the accent is lightened because #0c759e reaches only 3.6:1 on the dark surface).
+   */
+  --accent: #0c759e;
+  --on-accent: #ffffff;
+  --inverted: #141414;
+  --on-inverted: #ffffff;
+  --success: #15803d;
+  --danger: #c42121;
+  --warning: #a15c07;
+  --overlay: rgb(0 0 0 / 0.32);
+  --elevation: 0 12px 32px rgb(0 0 0 / 0.12);
+  /* A panel lying over the page along one edge. No offset: which way it should fall depends on the writing
+     direction, and the three edges against the viewport are clipped anyway. */
+  --edge: 0 0 24px rgb(0 0 0 / 0.14);
+
+  /*
+   * Data palette (contract 07 §1). WCAG contrast on --surface: 4.22 3.13 6.78 3.20 7.22 3.35 6.71 3.19; neighbours
+   * differ by OKLab dE >= 10.4 under simulated protanopia / deuteranopia (docs/milestones/M6-charts.md).
+   */
+  --data-blue: #1378f0;
+  --data-orange: #f86111;
+  --data-green: #23690d;
+  --data-pink: #e65bba;
+  --data-purple: #7233bb;
+  --data-yellow: #a18c0b;
+  --data-red: #b9003d;
+  --data-teal: #04a19b;
+
+  /*
+   * The one severity colour that is not a data colour (contract 07 §5a): the palette's yellow reads as gold beside
+   * the red and blue of the other levels, and a warning is orange (owner). One value for both themes — 2.51:1 on
+   * the light surface, 7.4:1 on the dark — which is below the palette's floor for a mark on light, and the
+   * severity of a row is never carried by colour alone: it is written in the row, the tooltip and the label.
+   */
+  --severity-warn: #da960f;
+
+  /*
+   * What is painted on a chart canvas, which cannot resolve color-mix(): --fg at 60 / 72 / 10 / 18 % flattened on
+   * --surface (the values of text-fg-3, text-fg-2, border-line, border-line-strong) and the band under the hovered
+   * category. Hex only: the chart library parses no other syntax.
+   */
+  --chart-label: #727272;
+  --chart-label-strong: #565656;
+  --chart-grid: #e8e8e8;
+  --chart-pointer: #d5d5d5;
+  --chart-band: #1414140a;
+
+  /*
+   * Syntax colors of the code editor: data colors mixed with the text color, which keeps each of them above 5:1 on
+   * --surface in both themes (the pure data colors are made for marks, not for text).
+   */
+  --code-keyword: color-mix(in srgb, var(--data-purple) 70%, var(--fg));
+  --code-string: color-mix(in srgb, var(--data-green) 70%, var(--fg));
+  --code-number: color-mix(in srgb, var(--data-orange) 70%, var(--fg));
+  --code-type: color-mix(in srgb, var(--data-teal) 70%, var(--fg));
+  --code-property: color-mix(in srgb, var(--data-blue) 70%, var(--fg));
+  --code-variable: color-mix(in srgb, var(--data-pink) 70%, var(--fg));
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0f0f10;
+  --surface-sunken: #0a0a0b;
+  --surface-raised: #18181a;
+  --fg: #ededed;
+  --accent: #2a9fd0;
+  --on-accent: #141414;
+  --inverted: #ededed;
+  --on-inverted: #141414;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --overlay: rgb(0 0 0 / 0.6);
+  --elevation: 0 12px 32px rgb(0 0 0 / 0.5);
+  --edge: 0 0 24px rgb(0 0 0 / 0.55);
+
+  /* Contrast on --surface: 4.77 4.58 6.59 3.99 3.46 8.08 3.41 5.91; neighbours dE >= 9.9 as above. */
+  --data-blue: #187cf4;
+  --data-orange: #ca5b10;
+  --data-green: #23ac74;
+  --data-pink: #c3399b;
+  --data-purple: #724ed8;
+  --data-yellow: #d0a215;
+  --data-red: #c81e48;
+  --data-teal: #189cb7;
+
+  --chart-label: #949495;
+  --chart-label-strong: #afafaf;
+  --chart-grid: #252526;
+  --chart-pointer: #373738;
+  --chart-band: #ededed0f;
+}
+
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+
+  /* Radius scale 5 / 8 / 10 / 14, named after what uses it. */
+  --radius-badge: 5px;
+  --radius-control: 8px;
+  --radius-field: 10px;
+  --radius-container: 14px;
+
+  --animate-fade-in: fade-in 140ms ease-out;
+  --animate-pop-in: pop-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide-in: slide-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* The time a toast has left, as a bar that empties; the duration is the toast's own, set where it is used. */
+  --animate-countdown: countdown 1s linear forwards;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(-100%); }
+  }
+  @keyframes countdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-inverted: var(--inverted);
+  --color-on-inverted: var(--on-inverted);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-overlay: var(--overlay);
+
+  /* Text hierarchy: opacity tiers of one color (100 / 72 / 60 / 36 %; the third tier keeps WCAG AA on both surfaces). */
+  --color-fg: var(--fg);
+  --color-fg-2: color-mix(in srgb, var(--fg) 72%, transparent);
+  --color-fg-3: color-mix(in srgb, var(--fg) 60%, transparent);
+  --color-fg-4: color-mix(in srgb, var(--fg) 36%, transparent);
+
+  /* Hairlines and neutral fills are tints of the text color too. */
+  --color-line: color-mix(in srgb, var(--fg) 10%, transparent);
+  --color-line-strong: color-mix(in srgb, var(--fg) 18%, transparent);
+  --color-fill: color-mix(in srgb, var(--fg) 5%, transparent);
+  --color-fill-strong: color-mix(in srgb, var(--fg) 9%, transparent);
+
+  --shadow-raised: var(--elevation);
+  --shadow-edge: var(--edge);
+}
+
+/*
+ * Registered so the scrollbar thumb's color can be transitioned: a plain custom property jumps, a registered one
+ * animates, and the scrollbar repaints as it does (checked in Chrome 2026-09-20).
+ */
+@property --scrollbar-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* How far the two ends of a `.scroll-fade` row fade; driven by its own scroll position. */
+@property --scroll-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --scroll-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /*
+   * Scrollbars (contract 07 §1): a 4px thumb in one color, in a 10px band that stays easy to grab, nothing behind
+   * it, and nothing drawn at all until the pointer is over what scrolls, fading in and out. The platform ones are
+   * heavy and, where the system asks for them always, permanently on screen.
+   *
+   * Blink ignores `:hover` on the element when it is joined to a scrollbar pseudo-element, so the hover state
+   * travels as a custom property: an element's own declaration wins over the one a hovered ancestor passes down,
+   * which is what makes the thumb follow the scroller under the pointer and not every scroller around it. It also
+   * gives us the fade, which the pseudo-element cannot transition on its own. The standard properties would switch
+   * the pseudo-elements off in Chromium, so they are kept for Firefox, which has nothing else (and no fade).
+   */
+  * { --scrollbar-thumb: transparent; transition: --scrollbar-thumb 200ms ease; }
+  *:hover { --scrollbar-thumb: var(--color-line-strong); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: content-box var(--scrollbar-thumb);
+    border: 3px solid transparent;
+    border-radius: 5px;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    *:hover { scrollbar-color: var(--color-line-strong) transparent; }
+  }
+}
+
+/*
+ * `sr-only` text (a hidden label, the name of who wrote a chat message) is taken out of the flow, so it is laid
+ * against the nearest positioned ancestor rather than the box it is written in — and left where the flow would have
+ * put it, it adds that place to *that* ancestor's scrollable area. A page built to fill the height then scrolls by
+ * whatever lies below the fold of a box inside it that scrolls on its own: the chart settings on Explore, a long
+ * conversation in the chat panel. Pinned to the origin of its containing block it stretches nothing, and it takes
+ * no clicks, because a 1px box is not something anyone meant to hit.
+ *
+ * Unlayered on purpose: it completes a Tailwind utility, which lives in a layer and would otherwise win.
+ */
+.sr-only {
+  top: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+}
+
+@layer components {
+  /*
+   * The buttons one value of a log line carries (contract 07 §5a): drawn while the pointer is on that value, or
+   * while the focus is in them, and out of the way otherwise — a line is read far more often than it is acted on.
+   *
+   * `:not(:has(…))` is what keeps a key from waking the objects around it: a key is inside every row above it, so
+   * those are under the pointer as well, and a plain hover would light up one set of buttons per level.
+   *
+   * They take no clicks while they are invisible: over a message several lines long they lie on top of its first
+   * line, and a click meant for the text must not start a search instead.
+   */
+  [data-log-field-actions] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 100ms ease;
+  }
+
+  [data-log-field]:hover:not(:has([data-log-field]:hover)) > [data-log-field-actions],
+  [data-log-field-actions]:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/*
+ * A value's name cut by its column, drawn whole in place while the pointer is on it — or the key that folds is
+ * focused — rather than in a tooltip (owner, 2026-11-09). It grows to its own width over the value beside it, on
+ * the panel's surface so the value does not show through, and wraps once it would pass the end of the tree: the
+ * tree is the container, and `--log-name-start` is how far in from its start edge the name begins.
+ *
+ * Outside every layer on purpose: it undoes `truncate`, a utility, and a rule in any layer before `utilities` loses
+ * to it whatever its specificity.
+ */
+[data-log-field-name]:hover,
+:focus-visible > [data-log-field-name] {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  width: max-content;
+  max-width: calc(100cqw - var(--log-name-start, 0px));
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-inline-end: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-fg);
+}
+
+@layer components {
+  /*
+   * A row that scrolls sideways (the tab strip): the end you can still scroll towards fades out, so an entry cut off
+   * by the edge reads as "there is more" rather than as a clipped word — and neither end fades once there is nothing
+   * more that way. Two scroll-driven animations carry the row's own scroll position into the mask, each over the
+   * first or last `--fade` pixels of the range.
+   *
+   * **Neither end is faded by what is declared here**, and the fade is only ever put on by the animations. A row
+   * with nothing to scroll has a timeline with no range, which is inactive: no animation applies and these values
+   * stand, so a single short tab is drawn whole (owner, 2026-09-21). While the timeline is active the animations
+   * fill `both` ways, so the far end is faded from the first pixel of the range and not only once it is scrolled.
+   * Where there are no scroll timelines at all, nothing fades — the row still scrolls, it just does not say so.
+   */
+  .scroll-fade {
+    --fade: 28px;
+    --scroll-fade-start: 0px;
+    --scroll-fade-end: 0px;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0, #000 var(--scroll-fade-start),
+      #000 calc(100% - var(--scroll-fade-end)), transparent 100%
+    );
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .scroll-fade {
+      animation: scroll-fade-start linear both, scroll-fade-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range: 0 var(--fade), calc(100% - var(--fade)) 100%;
+    }
+    @keyframes scroll-fade-start {
+      from { --scroll-fade-start: 0px; }
+      to { --scroll-fade-start: var(--fade); }
+    }
+    @keyframes scroll-fade-end {
+      from { --scroll-fade-end: var(--fade); }
+      to { --scroll-fade-end: 0px; }
+    }
+
+    /*
+     * A row with nothing to scroll has no timeline, but Chrome keeps whatever the animations last held when the
+     * overflow goes — a row scrolled to its end and then widened would stay faded at its start, for good. So the
+     * row says whether it can scroll (`Navigation.kt`) and the animations are taken away when it cannot, which
+     * leaves the values declared above: neither end faded.
+     */
+    .scroll-fade:not([data-scrollable]) { animation: none; }
+  }
+}
+
+/* Typography of rendered markdown (text panels): its HTML comes from markdown-it, so it cannot carry utility classes. */
+@layer components {
+  .markdown {
+    color: var(--color-fg-2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    overflow-wrap: anywhere;
+  }
+  .markdown > * + * { margin-top: 0.5rem; }
+  .markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+    color: var(--color-fg);
+    font-weight: 500;
+  }
+  .markdown h1 { font-size: var(--text-lg); line-height: var(--text-lg--line-height); letter-spacing: -0.01em; }
+  .markdown h2 { font-size: var(--text-base); line-height: var(--text-base--line-height); }
+  .markdown strong { color: var(--color-fg); font-weight: 500; }
+  .markdown a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-fg-4); text-underline-offset: 2px; }
+  .markdown a:hover { text-decoration-color: var(--color-fg); }
+  .markdown ul, .markdown ol { padding-left: 1.25rem; }
+  .markdown ul { list-style: disc; }
+  .markdown ol { list-style: decimal; }
+  .markdown li + li { margin-top: 0.125rem; }
+  .markdown code { font-family: var(--font-mono); font-size: var(--text-xs); background: var(--color-fill); border-radius: var(--radius-badge); padding: 1px 4px; }
+  .markdown pre { background: var(--color-surface-sunken); border: 1px solid var(--color-line); border-radius: var(--radius-control); padding: 0.5rem 0.75rem; overflow-x: auto; }
+  .markdown pre code { background: none; padding: 0; }
+  .markdown blockquote { border-left: 2px solid var(--color-line-strong); padding-left: 0.75rem; color: var(--color-fg-3); }
+  .markdown hr { border-color: var(--color-line); }
+  .markdown table { border-collapse: collapse; }
+  .markdown th, .markdown td { border-bottom: 1px solid var(--color-line); padding: 0.25rem 0.75rem 0.25rem 0; text-align: left; }
+  .markdown th { color: var(--color-fg-3); font-size: var(--text-xs); font-weight: 500; }
+}

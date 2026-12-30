@@ -1,0 +1,61 @@
+# Builds the fat jar on the runner and publishes the image to GHCR. Downstream hosts pull
+# ghcr.io/paoloconte/ikken-dashboards:<tag> with a read:packages token, so nothing outside GitHub
+# needs the repository, the Dockerfile or the jar.
+name: Publish image
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/paoloconte/ikken-dashboards
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Not `./gradlew build`: the datasource tests need Docker and the e2e tests need Chrome.
+      - run: ./gradlew :server:buildFatJar
+
+      # The image tag keeps the ref as written (v0.1.0); the OCI version label drops the v (0.1.0).
+      - id: version
+        run: echo "label=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      # The runner is amd64: the arm64 image's one RUN step (the user and /data) runs under emulation.
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # JAR=prebuilt copies the jar built above instead of rebuilding Gradle and Kotlin/JS inside Docker,
+      # where the runner's Gradle cache would not apply. The jar is the same for both platforms (sqlite-jdbc
+      # carries its native library for each); a host pulls the one of its architecture from the same tag.
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: |
+            JAR=prebuilt
+            VERSION=${{ steps.version.outputs.label }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:latest

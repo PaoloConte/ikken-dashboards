@@ -1,0 +1,13 @@
+.gradle/
+build/
+.kotlin/
+node_modules/
+.idea/
+*.iml
+.DS_Store
+/data/
+.env
+*.env
+
+/spikes/
+/.claude/launch.json

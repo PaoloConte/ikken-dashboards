@@ -1,0 +1,20 @@
+# The build context is the source tree without build outputs, local state and secrets.
+.git
+.gradle
+.kotlin
+.idea
+**/build
+**/node_modules
+**/.DS_Store
+.env
+data
+docs
+spikes
+# Not needed to build the jar; leaving them out keeps the build cache when only they change.
+e2e/src
+Dockerfile
+docker-compose.yml
+README.md
+CLAUDE.md
+# The prebuilt-jar path (--build-arg JAR=prebuilt) needs this one file.
+!server/build/libs/server-all.jar

@@ -1,0 +1,23 @@
+# Ikken with its data in a named volume. Before the first start, create .env next to this file with the master key:
+#   echo "IKKEN_MASTER_KEY=$(head -c 32 /dev/urandom | base64)" > .env && chmod 600 .env
+# Full instructions: docs/user/install.md
+services:
+  ikken:
+    image: ikken:0.3.66
+    build: .
+    restart: unless-stopped
+    # Time for a clean shutdown before Docker kills the process (some Docker setups default to 1 s).
+    stop_grace_period: 10s
+    # IKKEN_MASTER_KEY, and any other IKKEN_* setting (docs/user/configuration.md).
+    env_file: .env
+    # Behind a reverse proxy: the address people type, and the proxy whose X-Forwarded-For is believed.
+    # environment:
+    #   IKKEN_PUBLIC_URL: https://dashboards.example.com
+    #   IKKEN_TRUSTED_PROXIES: 172.16.0.0/12
+    ports:
+      - "8080:8080"
+    volumes:
+      - ikken-data:/data
+
+volumes:
+  ikken-data:
